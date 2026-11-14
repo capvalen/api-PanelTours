@@ -28,19 +28,14 @@ class Logistica extends Model
         'hora' => 'string',
     ];
 
+    /**
+     * Genera las comisiones de los vendedores (10%) al finalizar la logística.
+     * Las comisiones de guía y vehículo ya NO se generan aquí: se crean con
+     * monto 0 al asignarlos (ver asegurarComision).
+     */
     public function generarComisiones($monto = null)
     {
         $ventas = $this->ventas()->get();
-        $totalPrecio = $monto ?? $ventas->sum('precio');
-        $totalPersonas = $ventas->sum('cuantas_personas');
-
-        if ($this->guia_id) {
-            $this->crearComision($this->guia_id, 'App\Models\Guia', $totalPrecio, $totalPersonas);
-        }
-
-        if ($this->vehiculo_id) {
-            $this->crearComision($this->vehiculo_id, 'App\Models\Vehiculo', $totalPrecio, $totalPersonas);
-        }
 
         // Comisión del 10% para cada vendedor (proveedor) de las ventas de la logística
         $ventasPorVendedor = $ventas->filter(fn ($v) => !empty($v->vendedor_id))->groupBy('vendedor_id');
@@ -54,13 +49,51 @@ class Logistica extends Model
         }
     }
 
+    /**
+     * Crea (si no existe) la comisión de un guía o vehículo con monto 0.
+     * El monto se define luego manualmente desde el detalle de logística.
+     */
+    public function asegurarComision($comisionableId, $comisionableType)
+    {
+        $comision = $this->comisionesActivas($comisionableId, $comisionableType)->first();
+
+        if ($comision) {
+            return $comision;
+        }
+
+        $ventas = $this->ventas()->get();
+
+        return Comision::create([
+            'fecha' => $this->fecha,
+            'logistica_id' => $this->id,
+            'cant_personas' => $ventas->sum('cuantas_personas'),
+            'monto' => 0,
+            'estado_pago' => 'pendiente',
+            'observaciones' => $this->titulo,
+            'comisionable_id' => $comisionableId,
+            'comisionable_type' => $comisionableType,
+            'activo' => true,
+        ]);
+    }
+
+    /**
+     * Desactiva la comisión asociada a un guía o vehículo retirado.
+     */
+    public function desactivarComision($comisionableId, $comisionableType)
+    {
+        $this->comisionesActivas($comisionableId, $comisionableType)->update(['activo' => 0]);
+    }
+
+    protected function comisionesActivas($comisionableId, $comisionableType)
+    {
+        return Comision::where('logistica_id', $this->id)
+            ->where('comisionable_id', $comisionableId)
+            ->where('comisionable_type', $comisionableType);
+    }
+
     protected function crearComision($comisionableId, $comisionableType, $totalPrecio, $totalPersonas)
     {
-        $existe = Comision::where('logistica_id', $this->id)
-            ->where('comisionable_id', $comisionableId)
-            ->where('comisionable_type', $comisionableType)
-            ->where('activo', 1)
-            ->exists();
+        $existe = $this->comisionesActivas($comisionableId, $comisionableType)->where('activo', 1)->exists();
 
         if ($existe) {
             return;
@@ -82,6 +115,11 @@ class Logistica extends Model
     public function ventas()
     {
         return $this->belongsToMany(Venta::class, 'logistica_ventas', 'logistica_id', 'venta_id');
+    }
+
+    public function comisiones()
+    {
+        return $this->hasMany(Comision::class);
     }
 
     public function usuario()

@@ -107,6 +107,7 @@ Route::middleware('auth:sanctum')->group(function () {
 		Route::get('/logistica/{id}', [LogisticaController::class, 'show']);
 		Route::post('/logistica', [LogisticaController::class, 'store']);
 		Route::put('/logistica/{id}', [LogisticaController::class, 'update']);
+		Route::put('/logistica/{id}/comision', [LogisticaController::class, 'actualizarComision']);
 		Route::post('/logistica/vincular-venta', [LogisticaController::class, 'vincularVenta']);
 	});
 

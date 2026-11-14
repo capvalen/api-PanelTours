@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Guia;
 use App\Models\Logistica;
 use App\Models\LogisticaVenta;
+use App\Models\Vehiculo;
 use App\Models\Venta;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -30,20 +32,67 @@ class LogisticaController extends Controller
 
     public function show(int $id)
     {
-        return Logistica::with('ventas.cliente', 'ventas.personas', 'usuario', 'guia', 'vehiculo')->findOrFail($id);
+        return Logistica::with('ventas.cliente', 'ventas.personas', 'usuario', 'guia', 'vehiculo', 'comisiones')->findOrFail($id);
     }
 
     public function update(Request $request, int $id)
     {
         $item = Logistica::findOrFail($id);
         $oldEstado = $item->estado;
+        $oldGuiaId = $item->guia_id ? (int) $item->guia_id : null;
+        $oldVehiculoId = $item->vehiculo_id ? (int) $item->vehiculo_id : null;
         $item->update($request->all());
 
+        $newGuiaId = $item->guia_id ? (int) $item->guia_id : null;
+        $newVehiculoId = $item->vehiculo_id ? (int) $item->vehiculo_id : null;
+
+        // Comisiones de vendedores (10%) al finalizar la logística
         if ($oldEstado !== 'finalizado' && $item->estado === 'finalizado') {
             $item->generarComisiones($request->input('monto'));
         }
 
-        return response()->json($item);
+        // Comisión de guía: se crea con monto 0 al asignarlo y se desactiva al retirarlo
+        if ($newGuiaId && $newGuiaId !== $oldGuiaId) {
+            $item->asegurarComision($newGuiaId, Guia::class);
+        } elseif (!$newGuiaId && $oldGuiaId) {
+            $item->desactivarComision($oldGuiaId, Guia::class);
+        }
+
+        // Comisión de vehículo: se crea con monto 0 al asignarlo y se desactiva al retirarlo
+        if ($newVehiculoId && $newVehiculoId !== $oldVehiculoId) {
+            $item->asegurarComision($newVehiculoId, Vehiculo::class);
+        } elseif (!$newVehiculoId && $oldVehiculoId) {
+            $item->desactivarComision($oldVehiculoId, Vehiculo::class);
+        }
+
+        return response()->json($item->load('comisiones'));
+    }
+
+    public function actualizarComision(Request $request, int $id)
+    {
+        $request->validate([
+            'tipo' => 'required|in:guia,vehiculo',
+            'monto' => 'required|numeric|min:0',
+        ]);
+
+        $item = Logistica::findOrFail($id);
+
+        if ($request->tipo === 'guia') {
+            $comisionableType = Guia::class;
+            $comisionableId = $item->guia_id;
+        } else {
+            $comisionableType = Vehiculo::class;
+            $comisionableId = $item->vehiculo_id;
+        }
+
+        if (!$comisionableId) {
+            return response()->json(['message' => 'No hay ' . $request->tipo . ' asignado en esta logística.'], 422);
+        }
+
+        $comision = $item->asegurarComision($comisionableId, $comisionableType);
+        $comision->update(['monto' => $request->monto]);
+
+        return response()->json($comision);
     }
 
     public function store(Request $request)
