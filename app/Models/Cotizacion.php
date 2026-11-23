@@ -13,6 +13,7 @@ class Cotizacion extends Model
     protected $table = 'cotizacion';
 
     protected $fillable = [
+        'venta_id',
         'usuario_id',
         'cliente_id',
         'vendedor_id',
@@ -60,6 +61,7 @@ class Cotizacion extends Model
         'cuantas_personas' => 'integer',
         'temporada_id' => 'integer',
         'vendedor_id' => 'integer',
+        'venta_id' => 'integer',
         'servicios' => 'array',
         'incluye' => 'array',
         'no_incluye' => 'array',
@@ -88,6 +90,11 @@ class Cotizacion extends Model
     public function vendedor()
     {
         return $this->belongsTo(Proveedor::class, 'vendedor_id');
+    }
+
+    public function venta()
+    {
+        return $this->belongsTo(Venta::class, 'venta_id');
     }
 
     public function departamento()

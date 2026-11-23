@@ -352,6 +352,7 @@ class CotizacionController extends Controller
                 'adelanto' => $cotizacion->adelanto ?? 0,
                 'nacionalidad' => $cotizacion->nacionalidad,
                 'ruta' => $cotizacion->ruta,
+                'punto_recojo' => $cotizacion->punto_recojo,
                 'servicios' => $cotizacion->servicios ?? [],
                 'incluye' => $cotizacion->incluye ?? [],
                 'no_incluye' => $cotizacion->no_incluye ?? [],
@@ -378,8 +379,11 @@ class CotizacionController extends Controller
                 ]);
             }
 
-            // Marcar cotización como convertida
-            $cotizacion->update(['estado' => 'convertido']);
+            // Marcar cotización como convertida y enlazar la venta generada
+            $cotizacion->update([
+                'estado' => 'convertido',
+                'venta_id' => $venta->id,
+            ]);
 
             return response()->json([
                 'message' => 'Cotización convertida a reserva exitosamente',

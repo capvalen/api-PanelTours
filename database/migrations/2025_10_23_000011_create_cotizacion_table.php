@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('cotizacion', function (Blueprint $table) {
             $table->id();
+						//agregar venta_id para hacer seguimiento posterior
+            $table->unsignedBigInteger('venta_id')->nullable()->after('id');
             $table->foreignId('usuario_id')->constrained('usuarios')->onDelete('cascade');
             $table->foreignId('cliente_id')->constrained('clientes')->onDelete('cascade');
             $table->foreignId('vendedor_id')->nullable()->constrained('proveedores')->nullOnDelete();
@@ -44,6 +46,7 @@ return new class extends Migration
             $table->index('fecha');
             $table->index('departamento_id');
             $table->index('estado');
+            $table->index('venta_id');
         });
     }
 

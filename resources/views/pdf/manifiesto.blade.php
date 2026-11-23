@@ -130,15 +130,16 @@
             @foreach($logistica->ventas as $venta)
                 @php
                     $personas = $venta->personas ?? [];
+                    $cuantasPersonas = (int)($venta->cuantas_personas ?? 0);
                     $totalPasajeros += count($personas);
-                    $totalPersonas += (int)($venta->cuantas_personas ?? 0);
+                    $totalPersonas += $cuantasPersonas;
                 @endphp
-                @if(count($personas) > 0)
+                @if(count($personas) > 0 || $cuantasPersonas > 0)
                     <tr>
                         <td colspan="9" class="venta-title">
                             {{ $venta->cliente->razon_social ?? ($venta->cliente->apellidos . ' ' . $venta->cliente->nombres) ?? 'Sin cliente' }}
                             @if($venta->ciudad) - {{ $venta->ciudad }} @endif
-                            <span style="font-weight:normal;"> ({{ ucfirst($venta->compartido ?? 'compartido') }})</span>
+                            <span style="font-weight:normal;"> ({{ ucfirst($venta->compartido ?? 'compartido') }}) · PAX: {{ $cuantasPersonas }}</span>
                             @if($venta->hora_inicio)
                                 <span style="font-weight:normal;"> - Hora de inicio: {{ \Carbon\Carbon::parse($venta->hora_inicio)->format('H:i') }}</span>
                             @endif
@@ -165,6 +166,19 @@
                             <td>@if($persona->es_titular)@if($venta->precio - $venta->adelanto > 0)<span style="color:#c00;">Debe S/ {{ number_format($venta->precio - $venta->adelanto, 2) }}</span>@else<span style="color:#0a0;">100% Pagado</span>@endif @endif</td>
                         </tr>
                     @endforeach
+                    @for($i = count($personas); $i < $cuantasPersonas; $i++)
+                        <tr>
+                            <td style="text-align:center;">{{ $i + 1 }}</td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                    @endfor
                 @endif
             @endforeach
         </tbody>
