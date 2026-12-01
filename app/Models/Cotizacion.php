@@ -84,7 +84,7 @@ class Cotizacion extends Model
 
     public function cliente()
     {
-        return $this->belongsTo(Cliente::class)->select(['id', 'ruc', 'razon_social', 'dni', 'nombres', 'apellidos', 'celular']);
+        return $this->belongsTo(Cliente::class)->select(['id', 'ruc', 'razon_social', 'dni', 'nombres', 'apellidos', 'celular', 'nacionalidad']);
     }
 
     public function vendedor()

@@ -20,15 +20,23 @@ class UsuarioController extends Controller
 
     public function login(Request $request)
     {
-        $request->validate([
-            'user' => 'required',
-            'password' => 'required',
+        $credentials = $request->validate([
+            'user' => 'required|string',
+            'password' => 'required|string',
         ]);
 
-        $usuario = Usuario::where('user', $request->user)->first();
+        // El usuario viene del formulario, así que se normalizan espacios y
+        // capitalización antes de buscar (el campo es "user", no "email").
+        $username = trim($credentials['user']);
 
-        if (!$usuario || !Hash::check($request->password, $usuario->password)) {
+        $usuario = Usuario::whereRaw('LOWER(user) = ?', [mb_strtolower($username)])->first();
+
+        if (!$usuario || !Hash::check($credentials['password'], $usuario->password)) {
             return response()->json(['message' => 'Credenciales incorrectas'], 401);
+        }
+
+        if (isset($usuario->activo) && !$usuario->activo) {
+            return response()->json(['message' => 'El usuario está inactivo'], 403);
         }
 
         $token = $usuario->createToken('auth_token')->plainTextToken;
@@ -101,7 +109,7 @@ class UsuarioController extends Controller
     {
         $request->validate([
             'currentPassword' => 'required',
-            'newPassword' => 'required|min:8',
+            'newPassword' => 'required|min:5',
         ]);
 
         $user = Auth::user();

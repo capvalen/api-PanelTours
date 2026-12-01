@@ -162,7 +162,7 @@
                             <td>{{ $persona->enfermedades === 'si' ? 'Sí' : 'No' }}@if($persona->enfermedades === 'si' && $persona->detalle_enfermedades) ({{ $persona->detalle_enfermedades }}) @endif</td>
                             <td>{{ $persona->alergia === 'si' ? 'Sí' : 'No' }}@if($persona->alergia === 'si' && $persona->detalle_alergia) ({{ $persona->detalle_alergia }}) @endif</td>
                             <td>{{ $persona->pedido_especial ?? '-' }}</td>
-                            <td>{{ $venta->cliente->celular ?? '-' }}</td>
+                            <td>{{ $persona->celular ?? '-' }}</td>
                             <td>@if($persona->es_titular)@if($venta->precio - $venta->adelanto > 0)<span style="color:#c00;">Debe S/ {{ number_format($venta->precio - $venta->adelanto, 2) }}</span>@else<span style="color:#0a0;">100% Pagado</span>@endif @endif</td>
                         </tr>
                     @endforeach
