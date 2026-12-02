@@ -47,4 +47,16 @@ return [
         'token' => env('RENIEC_TOKEN', 'euro-d2g99412p3qwg13g'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | SUNAT (consulta de RUC)
+    |--------------------------------------------------------------------------
+    | Token usado para consultar el servicio externo de RUC.
+    | Puede sobrescribirse desde el .env con SUNAT_TOKEN.
+    */
+    'sunat' => [
+        'url' => env('SUNAT_URL', 'https://dnis.infocat.workers.dev/api/ruc'),
+        'token' => env('SUNAT_TOKEN', 'euro-d2g99412p3qwg13g'),
+    ],
+
 ];

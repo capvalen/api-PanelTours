@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Hospedaje;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 class HospedajeController extends Controller
 {
@@ -24,7 +25,8 @@ class HospedajeController extends Controller
                 $buscar = $request->buscar;
                 $q->where('ruc', 'like', '%'.$buscar.'%')
                     ->orWhere('hospedaje', 'like', '%'.$buscar.'%')
-                    ->orWhere('contacto', 'like', '%'.$buscar.'%');
+                    ->orWhere('contacto', 'like', '%'.$buscar.'%')
+                    ->orWhere('celular', 'like', '%'.$buscar.'%');
             });
         }
 
@@ -56,6 +58,43 @@ class HospedajeController extends Controller
         $item = Hospedaje::findOrFail($id);
         $item->update($request->all());
         return $item;
+    }
+
+    /**
+     * Consulta un RUC en el servicio externo de SUNAT.
+     */
+    public function buscarSunat(string $ruc)
+    {
+        $ruc = preg_replace('/\D/', '', $ruc);
+
+        if (strlen($ruc) !== 11) {
+            return response()->json(['error' => 'El RUC debe tener 11 dígitos'], 422);
+        }
+
+        try {
+            $url = rtrim(config('services.sunat.url'), '/');
+            $token = config('services.sunat.token');
+
+            $resp = Http::timeout(10)->get("{$url}/{$ruc}/{$token}");
+
+            if (! $resp->successful()) {
+                return response()->json(['error' => 'RUC no encontrado'], 404);
+            }
+
+            $data = $resp->json();
+
+            if (empty($data) || ! empty($data['error']) || empty($data['ruc'])) {
+                return response()->json(['error' => 'RUC no encontrado'], 404);
+            }
+
+            return response()->json([
+                'ruc'          => $data['ruc'],
+                'razon_social' => $data['razon'] ?? '',
+                'direccion'    => $data['direccion'] ?? '',
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json(['error' => 'RUC no encontrado'], 404);
+        }
     }
 
     /**

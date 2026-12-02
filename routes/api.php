@@ -66,6 +66,7 @@ Route::middleware('auth:sanctum')->group(function () {
 		Route::apiResource('aerolineas', AerolineaController::class);
 		Route::apiResource('recordatorios', RecordatorioController::class);
 		Route::apiResource('hospedajes', HospedajeController::class);
+		Route::get('/empresas/sunat/{ruc}', [HospedajeController::class, 'buscarSunat']);
 		Route::apiResource('restaurantes', RestauranteController::class);
 		Route::apiResource('personas', PersonaController::class)->except(['options']);
 		Route::apiResource('comisiones', ComisionController::class);
