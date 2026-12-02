@@ -30,6 +30,7 @@ class Venta extends Model
         'costo',
         'descuento',
         'motivo_descuento',
+        'hora',
         'precio',
         'precio_adultos',
         'precio_kids',

@@ -97,6 +97,17 @@ class CotizacionController extends Controller
             $cotizacionData['usuario_id'] = Auth::id();
         }
 
+        // Si no llegó la hora de inicio, se toma la del primer servicio que la tenga.
+        if (empty($cotizacionData['hora_inicio'])) {
+            foreach ($canasta as $item) {
+                $hora = $item['hora_inicio'] ?? ($item['resumen']['hora_inicio'] ?? null);
+                if (!empty($hora)) {
+                    $cotizacionData['hora_inicio'] = $hora;
+                    break;
+                }
+            }
+        }
+
         $cotizacion = Cotizacion::create($cotizacionData);
 
         foreach ($canasta as $item) {

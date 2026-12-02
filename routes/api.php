@@ -34,6 +34,7 @@ use App\Http\Controllers\Api\DeudaController;
 use App\Http\Controllers\Api\ArchivoController;
 use App\Http\Controllers\Api\PersonaController;
 use App\Http\Controllers\Api\PersonaPublicController;
+use App\Http\Controllers\Api\EncuestaPublicController;
 use App\Http\Controllers\Api\LogisticaController;
 use App\Http\Controllers\Api\ComisionController;
 use App\Http\Controllers\Api\ComisionPagoController;
@@ -134,6 +135,7 @@ Route::middleware('auth:sanctum')->group(function () {
 //sin loguearse:
 Route::get('/reporte/personas/{venta_id}', [PersonaPublicController::class, 'showByVenta']);
 Route::post('/reporte/personas/{venta_id}', [PersonaPublicController::class, 'storeByVenta']);
+Route::post('/encuestas', [EncuestaPublicController::class, 'store']);
 
 // Cotización y Venta - PDF
 Route::get('/cotizacion/{id}/pdf', [CotizacionController::class, 'generarCotizacionPdf']);

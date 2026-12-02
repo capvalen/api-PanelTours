@@ -34,6 +34,7 @@ return new class extends Migration
             $table->decimal('costo', 10, 2)->default(0)->nullable();
             $table->decimal('descuento', 10, 2)->default(0)->nullable();
             $table->string('motivo_descuento')->nullable();
+            $table->string('hora', 20)->nullable();
             $table->enum('estado', ['activo', 'anulado', 'convertido'])->default('activo');
             $table->enum('nacionalidad', ['peruana', 'extranjera'])->default('peruana');
             $table->enum('compartido', ['compartido', 'privado'])->default('compartido');

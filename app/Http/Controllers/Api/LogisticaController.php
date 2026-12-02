@@ -15,12 +15,30 @@ class LogisticaController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Logistica::with('ventas.cliente', 'ventas.personas', 'guia', 'vehiculo')->orderBy('fecha', 'desc');
+        $query = Logistica::with([
+                'ventas' => fn ($q) => $q->whereNotIn('estado', ['anulado', 'finalizado'])->with('cliente', 'personas'),
+                'guia',
+                'vehiculo',
+            ])
+            ->orderBy('fecha', 'desc');
+
+        // Las operaciones cerradas (anuladas o finalizadas) se ven en Cierre operativo,
+        // no en la lista diaria de logística. Con ?estados=... se puede pedir un subconjunto.
+        if ($request->filled('estados')) {
+            $estados = array_values(array_filter(array_map('trim', explode(',', $request->estados))));
+            $query->whereIn('estado', $estados);
+        } else {
+            $query->whereNotIn('estado', ['anulado', 'finalizado']);
+        }
 
         if ($request->filled('fecha')) {
             $query->whereDate('fecha', $request->fecha);
         } elseif ($request->filled('desde')) {
             $query->whereDate('fecha', '>=', $request->desde);
+        }
+
+        if ($request->filled('hasta')) {
+            $query->whereDate('fecha', '<=', $request->hasta);
         }
 
         if ($request->filled('estado')) {
@@ -32,7 +50,13 @@ class LogisticaController extends Controller
 
     public function show(int $id)
     {
-        return Logistica::with('ventas.cliente', 'ventas.personas', 'usuario', 'guia', 'vehiculo', 'comisiones')->findOrFail($id);
+        return Logistica::with([
+                'ventas' => fn ($q) => $q->whereNotIn('estado', ['anulado', 'finalizado'])->with('cliente', 'personas'),
+                'usuario',
+                'guia',
+                'vehiculo',
+                'comisiones',
+            ])->findOrFail($id);
     }
 
     public function update(Request $request, int $id)
