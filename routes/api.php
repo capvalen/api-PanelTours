@@ -36,6 +36,8 @@ use App\Http\Controllers\Api\PersonaController;
 use App\Http\Controllers\Api\PersonaPublicController;
 use App\Http\Controllers\Api\EncuestaPublicController;
 use App\Http\Controllers\Api\LogisticaController;
+use App\Http\Controllers\Api\IncidenteController;
+use App\Http\Controllers\Api\ReclamoController;
 use App\Http\Controllers\Api\ComisionController;
 use App\Http\Controllers\Api\ComisionPagoController;
 use App\Http\Controllers\Api\ConfiguracionController;
@@ -89,6 +91,14 @@ Route::middleware('auth:sanctum')->group(function () {
 
 		Route::apiResource('ventas', VentaController::class);
 		Route::apiResource('venta_items', VentaItemController::class);
+
+		Route::get('/ventas/{id}/reclamos', [ReclamoController::class, 'index']);
+		Route::post('/ventas/{id}/reclamos', [ReclamoController::class, 'store']);
+		Route::get('/reclamos/{id}', [ReclamoController::class, 'show']);
+		Route::put('/reclamos/{id}', [ReclamoController::class, 'update']);
+		Route::post('/reclamos/{id}/bitacora', [ReclamoController::class, 'storeBitacora']);
+		Route::post('/reclamos/adjuntos', [ReclamoController::class, 'subirAdjuntos']);
+		Route::post('venta_hospedajes/asociar', [VentaHospedajeController::class, 'asociar']);
 		Route::apiResource('venta_hospedajes', VentaHospedajeController::class);
 		Route::apiResource('venta_autos', VentaAutoController::class);
 		Route::apiResource('venta_restaurantes', VentaRestauranteController::class);
@@ -111,6 +121,11 @@ Route::middleware('auth:sanctum')->group(function () {
 		Route::put('/logistica/{id}', [LogisticaController::class, 'update']);
 		Route::put('/logistica/{id}/comision', [LogisticaController::class, 'actualizarComision']);
 		Route::post('/logistica/vincular-venta', [LogisticaController::class, 'vincularVenta']);
+
+		Route::get('/logistica/{id}/incidentes', [IncidenteController::class, 'index']);
+		Route::post('/logistica/{id}/incidentes', [IncidenteController::class, 'store']);
+		Route::post('/incidentes/fotos', [IncidenteController::class, 'subirFotos']);
+		Route::get('/incidentes/{id}', [IncidenteController::class, 'show']);
 	});
 
 	// Caja + Admin: caja, pagos

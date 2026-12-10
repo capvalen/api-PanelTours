@@ -18,6 +18,7 @@
 /public/storage
 /storage/*.key
 /storage/pail
+/public/images/*
 /public/adjuntos/*
 /vendor
 Homestead.json

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('proveedores', function (Blueprint $table) {
             $table->id();
-						$table->string('ruc', 11)->unique();
+						$table->string('ruc', 11)->nullable()->unique();
             $table->string('razon_social');
             $table->text('direccion')->nullable();
             $table->string('ciudad')->nullable();

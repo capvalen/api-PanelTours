@@ -21,6 +21,7 @@ class Logistica extends Model
         'lugar',
         'guia_id',
         'vehiculo_id',
+        'agencia_id',
     ];
 
     protected $casts = [
@@ -135,5 +136,10 @@ class Logistica extends Model
     public function vehiculo()
     {
         return $this->belongsTo(Vehiculo::class);
+    }
+
+    public function agencia()
+    {
+        return $this->belongsTo(Proveedor::class, 'agencia_id');
     }
 }

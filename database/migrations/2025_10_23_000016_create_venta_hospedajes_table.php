@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('venta_item_id')->constrained('venta_items')->onDelete('cascade');
             $table->foreignId('hospedaje_id')->nullable()->constrained('hospedajes')->onDelete('cascade');
 
-            $table->enum('tipo_habitacion', ['Simple','Suite', 'Doble', 'Individual', 'King', 'Queen', 'Familiar', 'Económica', 'Compartida', 'Triple', 'Cuádruple'])->default('Individual')->comment('Tipos de habitación disponibles');
+            $table->enum('tipo_habitacion', ['Sin asignar','Simple','Suite', 'Doble', 'Individual', 'King', 'Queen', 'Familiar', 'Económica', 'Compartida', 'Triple', 'Cuádruple'])->default('Sin asignar')->comment('Tipos de habitación disponibles');
             
             // Datos de la reserva
             $table->date('fecha_ingreso')->nullable();

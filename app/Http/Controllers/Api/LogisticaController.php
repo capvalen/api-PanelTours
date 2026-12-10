@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Guia;
 use App\Models\Logistica;
 use App\Models\LogisticaVenta;
+use App\Models\Proveedor;
 use App\Models\Vehiculo;
 use App\Models\Venta;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -55,6 +56,7 @@ class LogisticaController extends Controller
                 'usuario',
                 'guia',
                 'vehiculo',
+                'agencia',
                 'comisiones',
             ])->findOrFail($id);
     }
@@ -65,10 +67,12 @@ class LogisticaController extends Controller
         $oldEstado = $item->estado;
         $oldGuiaId = $item->guia_id ? (int) $item->guia_id : null;
         $oldVehiculoId = $item->vehiculo_id ? (int) $item->vehiculo_id : null;
+        $oldAgenciaId = $item->agencia_id ? (int) $item->agencia_id : null;
         $item->update($request->all());
 
         $newGuiaId = $item->guia_id ? (int) $item->guia_id : null;
         $newVehiculoId = $item->vehiculo_id ? (int) $item->vehiculo_id : null;
+        $newAgenciaId = $item->agencia_id ? (int) $item->agencia_id : null;
 
         // Comisiones de vendedores (10%) al finalizar la logística
         if ($oldEstado !== 'finalizado' && $item->estado === 'finalizado') {
@@ -89,13 +93,20 @@ class LogisticaController extends Controller
             $item->desactivarComision($oldVehiculoId, Vehiculo::class);
         }
 
-        return response()->json($item->load('comisiones'));
+        // Comisión de agencia (proveedor): misma lógica que guía y vehículo
+        if ($newAgenciaId && $newAgenciaId !== $oldAgenciaId) {
+            $item->asegurarComision($newAgenciaId, Proveedor::class);
+        } elseif (!$newAgenciaId && $oldAgenciaId) {
+            $item->desactivarComision($oldAgenciaId, Proveedor::class);
+        }
+
+        return response()->json($item->load('agencia', 'comisiones'));
     }
 
     public function actualizarComision(Request $request, int $id)
     {
         $request->validate([
-            'tipo' => 'required|in:guia,vehiculo',
+            'tipo' => 'required|in:guia,vehiculo,agencia',
             'monto' => 'required|numeric|min:0',
         ]);
 
@@ -104,6 +115,9 @@ class LogisticaController extends Controller
         if ($request->tipo === 'guia') {
             $comisionableType = Guia::class;
             $comisionableId = $item->guia_id;
+        } elseif ($request->tipo === 'agencia') {
+            $comisionableType = Proveedor::class;
+            $comisionableId = $item->agencia_id;
         } else {
             $comisionableType = Vehiculo::class;
             $comisionableId = $item->vehiculo_id;
